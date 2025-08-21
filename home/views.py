@@ -6,4 +6,13 @@ from django.http import HttpResponse
 def index(request):
 
     # Page from the theme 
-    return render(request, 'index.html')
+    return render(request, 'home/index.html')
+
+def status(request):
+    return render(request, 'status.html')
+
+def control(request):
+    return render(request, 'control.html')
+
+def settings(request):
+    return render(request, 'settings.html')

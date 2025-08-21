@@ -8,12 +8,8 @@
   
 <div class="sidebar sidebar-dark sidebar-fixed border-end" id="sidebar">
 
-  <div class="sidebar-header border-bottom">
-   
-    <div class="sidebar-brand">
-      <i class="custom-ui cib-coreui"></i>
-    </div>
-    <button class="btn-close d-lg-none" type="button" data-coreui-dismiss="offcanvas" data-coreui-theme="dark" aria-label="Close" onclick="coreui.Sidebar.getInstance(document.querySelector(&quot;#sidebar&quot;)).toggle()"></button>
+  <div class="sidebar-header border-bottom p-3">
+    <span class="fs-5 fw-bold m-0">LIRAC V4 - DASH</span>
   </div>
   <ul class="sidebar-nav" data-coreui="navigation" data-simplebar="">
     <li class="nav-item">
@@ -28,7 +24,40 @@
           <path d="M13.932 15.708l3.244-6.758-1.352-0.649-3.243 6.756c-0.177-0.037-0.379-0.058-0.587-0.058-1.66 0-3.007 1.346-3.007 3.007s1.346 3.007 3.007 3.007c1.66 0 3.007-1.346 3.007-3.007 0-0.92-0.413-1.743-1.063-2.294l-0.004-0.004zM12 19.5c-0.828 0-1.5-0.672-1.5-1.5s0.672-1.5 1.5-1.5c0.828 0 1.5 0.672 1.5 1.5v0c-0.001 0.828-0.672 1.499-1.5 1.5h-0z"></path>
         </svg>
           
-        Dashboard <span class="badge badge-sm bg-info ms-auto">NEW</span>
+        Overview
+      </a>
+    </li>
+
+    <li class="nav-item">
+      <a class="nav-link {% if request.resolver_match.url_name == 'status' %}active{% endif %}"
+        href="{% url 'status' %}">
+        <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+          <!-- chart-line (simple) -->
+          <path fill="currentColor" d="M3 18h18v1.5H1.5V4.5H3V18zm3.5-3.5 3.3-3.3 2.7 2.7 5.0-5.0 1.1 1.1-6.1 6.1-2.7-2.7-2.2 2.2z"/>
+        </svg>
+        Status
+      </a>
+    </li>
+
+    <li class="nav-item">
+      <a class="nav-link {% if request.resolver_match.url_name == 'control' %}active{% endif %}"
+        href="{% url 'control' %}">
+        <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+          <!-- settings gear (simple) -->
+          <path fill="currentColor" d="M12 8.75a3.25 3.25 0 1 1 0 6.5 3.25 3.25 0 0 1 0-6.5zm8.3 2.97.9 1.56-1.9 3.29-1.78-.32a7.4 7.4 0 0 1-1.5.87l-.48 1.75h-3.8l-.48-1.75a7.4 7.4 0 0 1-1.5-.87l-1.78.32-1.9-3.29.9-1.56a7.8 7.8 0 0 1 0-1.74l-.9-1.56 1.9-3.29 1.78.32c.47-.34.98-.63 1.5-.87l.48-1.75h3.8l.48 1.75c.52.24 1.03.53 1.5.87l1.78-.32 1.9 3.29-.9 1.56c.06.57.06 1.17 0 1.74zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/>
+        </svg>
+        Control
+      </a>
+    </li>
+
+    <li class="nav-item">
+      <a class="nav-link {% if request.resolver_match.url_name == 'settings' %}active{% endif %}"
+        href="{% url 'settings' %}">
+        <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+          <!-- settings gear (simple) -->
+          <path fill="currentColor" d="M12 8.75a3.25 3.25 0 1 1 0 6.5 3.25 3.25 0 0 1 0-6.5zm8.3 2.97.9 1.56-1.9 3.29-1.78-.32a7.4 7.4 0 0 1-1.5.87l-.48 1.75h-3.8l-.48-1.75a7.4 7.4 0 0 1-1.5-.87l-1.78.32-1.9-3.29.9-1.56a7.8 7.8 0 0 1 0-1.74l-.9-1.56 1.9-3.29 1.78.32c.47-.34.98-.63 1.5-.87l.48-1.75h3.8l.48 1.75c.52.24 1.03.53 1.5.87l1.78-.32 1.9 3.29-.9 1.56c.06.57.06 1.17 0 1.74zM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/>
+        </svg>
+        Settings
       </a>
     </li>
 
