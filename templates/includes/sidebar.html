@@ -13,7 +13,7 @@
   </div>
   <ul class="sidebar-nav" data-coreui="navigation" data-simplebar="">
     <li class="nav-item">
-      <a class="nav-link" href="{% if request.user.is_superuser %} {% url 'admin:index' %} {% else %} {% url 'index' %} {% endif %}">
+      <a class="nav-link" href="{% url 'index' %}">
         <svg class="nav-icon" version="1.1" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
           <title>speedometer</title>
           <path d="M19.955 6.67c-2.036-2.036-4.848-3.295-7.955-3.295-6.213 0-11.25 5.037-11.25 11.25 0 0 0 0 0 0v0 4.125h6.75v-1.5h-5.25v-2.625c0-5.376 4.374-9.75 9.75-9.75s9.75 4.374 9.75 9.75v2.625h-5.25v1.5h6.75v-4.125c0-0.009 0-0.020 0-0.031 0-3.097-1.26-5.9-3.295-7.924l-0-0z"></path>
@@ -75,14 +75,12 @@
             <li class="nav-item">
                 <a class="nav-link" href="{% url 'login' %}" target="_top">
                     <svg class="nav-icon">
-                    <use xlink:href="vendors/@coreui/icons/svg/free.svg#cil-account-logout"></use>
                     </svg> Login
                 </a>
             </li>
             <li class="nav-item">
                 <a class="nav-link" href="{% url 'register' %}" target="_top">
                     <svg class="nav-icon">
-                    <use xlink:href="vendors/@coreui/icons/svg/free.svg#cil-account-logout"></use>
                     </svg> Register
                 </a>
             </li>
@@ -266,19 +264,15 @@
       <ul class="nav-group-items compact">
         <li class="nav-item"><a class="nav-link" href="{% url 'login' %}" target="_top">
             <svg class="nav-icon">
-              <use xlink:href="vendors/@coreui/icons/svg/free.svg#cil-account-logout"></use>
             </svg> Login</a></li>
         <li class="nav-item"><a class="nav-link" href="{% url 'register' %}" target="_top">
             <svg class="nav-icon">
-              <use xlink:href="vendors/@coreui/icons/svg/free.svg#cil-account-logout"></use>
             </svg> Register</a></li>
         <li class="nav-item"><a class="nav-link" href="404.html" target="_top">
             <svg class="nav-icon">
-              <use xlink:href="vendors/@coreui/icons/svg/free.svg#cil-bug"></use>
             </svg> Error 404</a></li>
         <li class="nav-item"><a class="nav-link" href="500.html" target="_top">
             <svg class="nav-icon">
-              <use xlink:href="vendors/@coreui/icons/svg/free.svg#cil-bug"></use>
             </svg> Error 500</a></li>
       </ul>
     </li>
@@ -297,7 +291,6 @@
     <li class="nav-item">
       <a class="nav-link text-primary fw-semibold" href="https://coreui.io/product/bootstrap-dashboard-template/" target="_top">
         <svg class="nav-icon text-primary">
-          <use xlink:href="vendors/@coreui/icons/svg/free.svg#cil-layers"></use>
         </svg> 
         Try CoreUI PRO
       </a>
@@ -305,7 +298,6 @@
     {% endif %}
   </ul>
   <div class="sidebar-footer border-top d-none d-md-flex">
-    <button class="sidebar-toggler" type="button" data-coreui-toggle="unfoldable"></button>
   </div>
 </div>
 

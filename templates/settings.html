@@ -1,7 +1,130 @@
-{% extends "layouts/base.html" %}
+{% extends 'layouts/base.html' %}
+{% load static %}
+
 {% block content %}
-<div class="container-lg py-4">
-  <h2 class="mb-3">Settings</h2>
-  <p>Settings / actions go here.</p>
+<div class="container-lg px-4 py-4">
+  <h2 class="mb-4">Settings</h2>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-success">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    {# Disable everything by default using <fieldset disabled> #}
+    <fieldset id="settings-fieldset" disabled>
+
+      <!-- General configuration -->
+      <div class="mb-4 pb-3 border-bottom">
+        <h5 class="mb-3">General configuration</h5>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label" for="{{ form.cycle_count.id_for_label }}">
+              Cycle Count <small class="text-body-secondary">{{ form.fields.cycle_count.help_text }}</small>
+            </label>
+            {{ form.cycle_count }}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="{{ form.num_levels.id_for_label }}">
+              Number of levels <small class="text-body-secondary">{{ form.fields.num_levels.help_text }}</small>
+            </label>
+            {{ form.num_levels }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Cycle configuration -->
+      <div class="mb-4">
+        <h5 class="mb-3">Cycle configuration</h5>
+        <div class="row g-3">
+          <div class="col-sm-4">
+            <label class="form-label" for="{{ form.cycle_duration_s.id_for_label }}">
+              Cycle duration (s) <small class="text-body-secondary">{{ form.fields.cycle_duration_s.help_text }}</small>
+            </label>
+            {{ form.cycle_duration_s }}
+          </div>
+
+          <div class="col-sm-4">
+            <label class="form-label" for="{{ form.temp_low.id_for_label }}">
+              Temperature LOW <small class="text-body-secondary">{{ form.fields.temp_low.help_text }}</small>
+            </label>
+            {{ form.temp_low }}
+          </div>
+
+          <div class="col-sm-4">
+            <label class="form-label" for="{{ form.temp_high.id_for_label }}">
+              Temperature HIGH <small class="text-body-secondary">{{ form.fields.temp_high.help_text }}</small>
+            </label>
+            {{ form.temp_high }}
+          </div>
+
+          <div class="col-sm-4">
+            <label class="form-label" for="{{ form.astep.id_for_label }}">
+              Measurement ASTEP <small class="text-body-secondary">0–65535</small>
+            </label>
+            {{ form.astep }}
+          </div>
+
+          <div class="col-sm-4">
+            <label class="form-label" for="{{ form.atime.id_for_label }}">
+              Measurement ATIME <small class="text-body-secondary">0–255</small>
+            </label>
+            {{ form.atime }}
+          </div>
+
+          <div class="col-sm-4">
+            <label class="form-label" for="{{ form.again.id_for_label }}">
+              AGAIN <small class="text-body-secondary">2^n up to x512</small>
+            </label>
+            {{ form.again }}
+          </div>
+        </div>
+      </div>
+
+      {# Show field errors inline (optional) #}
+      {% if form.errors %}
+        <div class="alert alert-danger mt-3">
+          <ul class="mb-0">
+            {% for field, errors in form.errors.items %}
+              {% for error in errors %}
+                <li><strong>{{ field|capfirst }}:</strong> {{ error }}</li>
+              {% endfor %}
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+    </fieldset>
+
+    <div class="mt-4 d-flex gap-2">
+      <button id="edit-btn" type="button" class="btn btn-outline-secondary">Edit</button>
+      <button id="save-btn" type="submit" class="btn btn-primary d-none">Save</button>
+      <button id="cancel-btn" type="button" class="btn btn-ghost-secondary d-none">Cancel</button>
+    </div>
+  </form>
 </div>
+
+<script>
+(function () {
+  const fs = document.getElementById('settings-fieldset');
+  const edit = document.getElementById('edit-btn');
+  const save = document.getElementById('save-btn');
+  const cancel = document.getElementById('cancel-btn');
+
+  edit.addEventListener('click', function () {
+    fs.removeAttribute('disabled');         // enable all fields
+    edit.classList.add('d-none');
+    save.classList.remove('d-none');
+    cancel.classList.remove('d-none');
+  });
+
+  cancel.addEventListener('click', function () {
+    // Discard changes and return to read-only
+    window.location.reload();
+  });
+})();
+</script>
 {% endblock %}
