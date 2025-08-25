@@ -4,7 +4,8 @@ from .models import (
     TemperatureReading,
     StatusModule,
     SystemSettings,
-    SystemVariables,
+    ControlJob, 
+    ControllerCommand
 )
 
 @admin.register(Measurement)
@@ -33,7 +34,19 @@ class SystemSettingsAdmin(admin.ModelAdmin):
         "astep", "atime", "again",
     )
 
-@admin.register(SystemVariables)
-class SystemVariablesAdmin(admin.ModelAdmin):
-    list_display = ('cycles_overall', 'cycles_this_power_cycle', 'on_time', 'error_count', 'warning_count', 'debug_time')
+@admin.register(ControlJob)
+class ControlJobAdmin(admin.ModelAdmin):
+    list_display = ("id", "mode", "status", "is_active", "cycles_target", "cycles_completed", "created_by", "created_at")
+    list_filter  = ("mode", "status", "is_active", "created_at")
+    search_fields = ("id", "note")
+
+@admin.register(ControllerCommand)
+class ControllerCommandAdmin(admin.ModelAdmin):
+    list_display = ("id", "command", "job", "created_at", "processed_at")
+    list_filter = ("command", "processed_at")
+    search_fields = ("id",)
+
+# @admin.register(SystemVariables)
+# class SystemVariablesAdmin(admin.ModelAdmin):
+#     list_display = ('cycles_overall', 'cycles_this_power_cycle', 'on_time', 'error_count', 'warning_count', 'debug_time')
 

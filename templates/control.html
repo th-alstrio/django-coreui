@@ -1,7 +1,294 @@
 {% extends "layouts/base.html" %}
+{% load static %}
+
 {% block content %}
-<div class="container-lg py-4">
-  <h2 class="mb-3">Control</h2>
-  <p>Controls / actions go here.</p>
+<div class="container-lg px-4">
+  <div class="d-flex align-items-center justify-content-between mt-4 mb-3">
+    <h4 class="mb-0">Control</h4>
+  </div>
+
+  <div class="row g-4">
+  <div class="row g-4">
+    <!-- Left: start & controls -->
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span>Control panel</span>
+          {% if job %}
+            <span class="badge bg-primary">Active: {{ job.get_mode_display }} — {{ job.get_status_display }}</span>
+          {% else %}
+            <span class="badge bg-secondary">Idle</span>
+          {% endif %}
+        </div>
+
+        <div class="card-body">
+          <label class="form-label d-block mb-2">Run mode</label>
+
+          <!-- Start form (only this block is a form) -->
+          <form method="post" action="{% url 'control_start' %}" id="startForm">
+            {% csrf_token %}
+
+            <!-- Nice toggle radios -->
+            <div class="btn-group btn-group-toggle flex-wrap mb-3" data-coreui-toggle="buttons">
+              <input class="btn-check" type="radio" name="mode" id="modeSingle" value="SINGLE" checked>
+              <label class="btn btn-outline-primary" for="modeSingle">Run 1</label>
+
+              <input class="btn-check" type="radio" name="mode" id="modeInfinite" value="INFINITE">
+              <label class="btn btn-outline-primary" for="modeInfinite">Run ∞</label>
+
+              <input class="btn-check" type="radio" name="mode" id="modeFixed" value="FIXED">
+              <label class="btn btn-outline-primary" for="modeFixed">Run N</label>
+
+              <input class="btn-check" type="radio" name="mode" id="modeSamples" value="BY_SAMPLES">
+              <label class="btn btn-outline-primary" for="modeSamples">By samples</label>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6 d-none" id="cyclesTargetWrap">
+                <label for="id_cycles_target" class="form-label">Number of cycles</label>
+                <input type="number" min="1" name="cycles_target" id="id_cycles_target" class="form-control">
+              </div>
+              <div class="col-md-6 d-none" id="samplesTargetWrap">
+                <label for="id_samples_target" class="form-label">Samples in machine</label>
+                <input type="number" min="1" name="samples_target" id="id_samples_target" class="form-control">
+              </div>
+            </div>
+
+            <div class="mt-4">
+              <button type="submit" class="btn btn-success" {% if job %}disabled{% endif %}>Start</button>
+            </div>
+          </form>
+
+          {% if not job %}
+            <div class="small text-body-secondary mt-2">
+              Only one run can be active at a time. Start is disabled while a run is active.
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="card-footer d-flex gap-2">
+          <!-- Separate forms so we don't nest them -->
+          <form method="post" action="{% url 'control_pause' %}" class="d-inline">
+            {% csrf_token %}
+            <button class="btn btn-warning text-dark" {% if not job or job.status == "PAUSED" %}disabled{% endif %}>Pause</button>
+          </form>
+
+          <form method="post" action="{% url 'control_resume' %}" class="d-inline">
+            {% csrf_token %}
+            <button class="btn btn-primary" {% if not job or job.status != "PAUSED" %}disabled{% endif %}>Resume</button>
+          </form>
+
+          <button type="button" class="btn btn-danger ms-auto" id="stopBtn" {% if not job or job.status == "STOPPING" %}disabled{% endif %}>Stop</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: status -->
+    <div class="col-lg-4">
+      <div class="card">
+        <div class="card-header">Status</div>
+        <div class="card-body">
+          {% if job %}
+            <div class="mb-2"><span class="small text-body-secondary">Mode</span><div class="fw-semibold">{{ job.get_mode_display }}</div></div>
+            <div class="mb-2"><span class="small text-body-secondary">State</span><div class="fw-semibold">{{ job.get_status_display }}</div></div>
+            <div class="mb-2"><span class="small text-body-secondary">Progress</span>
+              <div class="fw-semibold">{{ job.cycles_completed }}{% if job.cycles_target %} / {{ job.cycles_target }}{% endif %}</div>
+            </div>
+          {% else %}
+            <div class="text-body-secondary">No active run.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
+
+<!-- Stop confirm modal -->
+<div class="modal fade" id="stopConfirm" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header">
+      <h6 class="modal-title">Confirm stop</h6>
+      <button type="button" class="btn-close" data-coreui-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <div class="modal-body">Stopping will bring the thermocycler to a safe state. Continue?</div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" data-coreui-dismiss="modal">Cancel</button>
+      <form method="post" action="{% url 'control_stop' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, stop</button>
+      </form>
+    </div>
+  </div></div>
+</div>
+
+ <!-- Modules row -->
+<div class="row g-4 mt-1">
+  <!-- Horizontals -->
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <span>Horizontals</span>
+        <select id="hSelect" class="form-select form-select-sm w-auto">
+          <option value="ALL">All</option>
+          {% for h in HORIZONTALS %}
+            <option value="{{ h }}">{{ h }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="card-body">
+        <div class="d-flex flex-wrap gap-2">
+          {% if actions.horizontal %}
+            {% for a in actions.horizontal %}
+              <button type="button" class="btn btn-outline-primary"
+                      data-group="H" data-action="{{ a.slug }}">{{ a.label }}</button>
+            {% endfor %}
+          {% else %}
+            <div class="small text-body-secondary">No horizontal actions configured.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Verticals -->
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <span>Verticals</span>
+        <select id="vSelect" class="form-select form-select-sm w-auto">
+          <option value="ALL">All</option>
+          {% for v in VERTICALS %}
+            <option value="{{ v }}">{{ v }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="card-body">
+        <div class="d-flex flex-wrap gap-2">
+          {% if actions.vertical %}
+            {% for a in actions.vertical %}
+              <button type="button" class="btn btn-outline-primary"
+                      data-group="H" data-action="{{ a.slug }}">{{ a.label }}</button>
+            {% endfor %}
+          {% else %}
+            <div class="small text-body-secondary">No vertical actions configured.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  function updateFields() {
+    const val = document.querySelector('input[name="mode"]:checked')?.value;
+    document.getElementById('cyclesTargetWrap').classList.toggle('d-none', val !== 'FIXED');
+    document.getElementById('samplesTargetWrap').classList.toggle('d-none', val !== 'BY_SAMPLES');
+  }
+  document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener('change', updateFields));
+  updateFields();
+
+  const stopBtn = document.getElementById('stopBtn');
+  if (stopBtn) {
+    stopBtn.addEventListener('click', () => {
+      new coreui.Modal(document.getElementById('stopConfirm')).show();
+    });
+  }
+})();
+(function(){
+  // --- helpers
+  function getCsrfToken() {
+    const name = 'csrftoken';
+    const cookieStr = document.cookie || '';
+    return cookieStr.split(';').map(c=>c.trim()).find(c=>c.startsWith(name+'='))?.split('=')[1] || '';
+  }
+  const csrftoken = getCsrfToken();
+
+  const hSelect = document.getElementById('hSelect');
+  const vSelect = document.getElementById('vSelect');
+
+  // Polling of a batch of commands until all completed/failed
+  async function pollUntilDone(ids) {
+    const params = new URLSearchParams();
+    ids.forEach(id => params.append('ids[]', id));
+    for (;;) {
+      const res = await fetch("{% url 'module_action_status' %}?" + params.toString(), { credentials: 'same-origin' });
+      const data = await res.json();
+      const allDone = data.commands.every(c => (c.status === 'DONE' || c.status === 'FAILED'));
+      if (allDone) return data.commands;
+      await new Promise(r => setTimeout(r, 1200));
+    }
+  }
+
+  async function fireModuleAction(btn) {
+    const group  = btn.dataset.group;        // 'H' or 'V'
+    const action = btn.dataset.action;       // e.g. 'open'
+    const target = (group === 'H' ? hSelect.value : vSelect.value);
+
+    // disable + spinner
+    const originalHTML = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>' + (btn.dataset.label || 'Working');
+
+    try {
+      const form = new FormData();
+      form.append('group', group);
+      form.append('action', action);
+      form.append('target', target);
+
+      const res = await fetch("{% url 'module_action' %}", {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'X-CSRFToken': csrftoken },
+        body: form
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error('Server rejected');
+
+      const ids = data.commands.map(c => c.id);
+      const results = await pollUntilDone(ids);
+
+      const failed = results.filter(r => r.status === 'FAILED');
+      if (failed.length) {
+        btn.classList.remove('btn-outline-primary');
+        btn.classList.add('btn-outline-danger');
+        btn.innerHTML = 'Failed';
+        setTimeout(() => {
+          btn.classList.remove('btn-outline-danger');
+          btn.classList.add('btn-outline-primary');
+          btn.innerHTML = originalHTML;
+          btn.disabled = false;
+        }, 2500);
+      } else {
+        btn.classList.remove('btn-outline-primary');
+        btn.classList.add('btn-outline-success');
+        btn.innerHTML = 'Done';
+        setTimeout(() => {
+          btn.classList.remove('btn-outline-success');
+          btn.classList.add('btn-outline-primary');
+          btn.innerHTML = originalHTML;
+          btn.disabled = false;
+        }, 1200);
+      }
+    } catch (e) {
+      btn.classList.remove('btn-outline-primary');
+      btn.classList.add('btn-outline-danger');
+      btn.innerHTML = 'Error';
+      setTimeout(() => {
+        btn.classList.remove('btn-outline-danger');
+        btn.classList.add('btn-outline-primary');
+        btn.innerHTML = originalHTML;
+        btn.disabled = false;
+      }, 2000);
+    }
+  }
+
+  // wire buttons
+  document.querySelectorAll('.module-action').forEach(btn => {
+    btn.addEventListener('click', () => fireModuleAction(btn));
+  });
+})();
+</script>
 {% endblock %}

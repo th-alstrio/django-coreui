@@ -5,12 +5,6 @@
 <div class="container-lg px-4 py-4">
   <h2 class="mb-4">Settings</h2>
 
-  {% if messages %}
-    {% for message in messages %}
-      <div class="alert alert-success">{{ message }}</div>
-    {% endfor %}
-  {% endif %}
-
   <form method="post" novalidate>
     {% csrf_token %}
 
@@ -81,6 +75,12 @@
             </label>
             {{ form.again }}
           </div>
+          <div class="form-text mt-1" id="exp-adc-line">
+            <strong>Exposure:</strong> <span id="exp-ms">0.000</span> ms
+            &nbsp;·&nbsp;
+            <strong>ADC full-scale:</strong> <span id="adc-full">0</span>
+            <span id="adc-clipped" class="text-danger d-none">(clipped to 65535)</span>
+          </div>
         </div>
       </div>
 
@@ -105,6 +105,68 @@
       <button id="cancel-btn" type="button" class="btn btn-ghost-secondary d-none">Cancel</button>
     </div>
   </form>
+  <!-- System Variables / Stats -->
+  <div class="card mt-4">
+    <div class="card-header d-flex align-items-center justify-content-between">
+      <span>System variables</span>
+      <div class="d-flex gap-2 flex-wrap">
+        <span class="badge bg-danger">Errors: {{ stats.error_count }}</span>
+        <span class="badge bg-warning text-dark">Warnings: {{ stats.warning_count }}</span>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <div class="row g-0 text-center align-items-stretch">
+        <!-- Left: This power cycle -->
+        <div class="col-12 col-lg-5 p-4">
+          <h6 class="text-body-secondary mb-3">This power cycle</h6>
+          <div class="row row-cols-3 g-3">
+            <div class="col">
+              <div class="small text-body-secondary">Time</div>
+              <div class="fs-5 fw-semibold">{{ stats.current_on_time_s }} s</div>
+            </div>
+            <div class="col">
+              <div class="small text-body-secondary">Cycles</div>
+              <div class="fs-5 fw-semibold">{{ stats.current_cycles }}</div>
+            </div>
+            <div class="col">
+              <div class="small text-body-secondary">Samples</div>
+              <div class="fs-5 fw-semibold">{{ stats.current_samples }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile divider -->
+        <div class="col-12 d-lg-none">
+          <hr class="my-4">
+        </div>
+
+        <!-- Vertical divider on lg+ -->
+        <div class="d-none d-lg-flex col-lg-2 justify-content-center">
+          <div class="vr h-100"></div>
+        </div>
+
+        <!-- Right: All time -->
+        <div class="col-12 col-lg-5 p-4">
+          <h6 class="text-body-secondary mb-3">All time</h6>
+          <div class="row row-cols-3 g-3">
+            <div class="col">
+              <div class="small text-body-secondary">Time</div>
+              <div class="fs-5 fw-semibold">{{ stats.total_on_time_s }} s</div>
+            </div>
+            <div class="col">
+              <div class="small text-body-secondary">Cycles</div>
+              <div class="fs-5 fw-semibold">{{ stats.total_cycles }}</div>
+            </div>
+            <div class="col">
+              <div class="small text-body-secondary">Samples</div>
+              <div class="fs-5 fw-semibold">{{ stats.total_samples }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -126,5 +188,53 @@
     window.location.reload();
   });
 })();
+(function () {
+  const ATIME_ID = "id_atime";
+  const ASTEP_ID = "id_astep";
+
+  // AS7341 timing constant: one step = 2.78 µs (0.00278 ms)
+  const STEP_MS = 0.00278;
+  const ADC_MAX = 65535;
+
+  function valInt(el) {
+    const v = parseInt(el && el.value, 10);
+    return Number.isFinite(v) ? v : 0;
+  }
+
+  function recalc() {
+    const atimeEl = document.getElementById(ATIME_ID);
+    const astepEl = document.getElementById(ASTEP_ID);
+    if (!atimeEl || !astepEl) return;
+
+    const ATIME = valInt(atimeEl);
+    const ASTEP = valInt(astepEl);
+
+    // Exposure time (ms): (ATIME+1)*(ASTEP+1)*2.78µs
+    const exposureMs = (ATIME + 1) * (ASTEP + 1) * STEP_MS;
+
+    // ADC full-scale: (ATIME+1)*(ASTEP+1), clipped at 65535
+    const rawFull = (ATIME + 1) * (ASTEP + 1);
+    const clippedFull = Math.min(rawFull, ADC_MAX);
+    const clipped = rawFull > ADC_MAX;
+
+    // Update UI
+    const expSpan = document.getElementById("exp-ms");
+    const fsSpan  = document.getElementById("adc-full");
+    const clipTag = document.getElementById("adc-clipped");
+
+    if (expSpan) expSpan.textContent = exposureMs.toFixed(3);
+    if (fsSpan)  fsSpan.textContent  = String(clippedFull);
+    if (clipTag) clipTag.classList.toggle("d-none", !clipped);
+  }
+
+  window.addEventListener("DOMContentLoaded", function () {
+    const atimeEl = document.getElementById(ATIME_ID);
+    const astepEl = document.getElementById(ASTEP_ID);
+    if (atimeEl) atimeEl.addEventListener("input", recalc);
+    if (astepEl) astepEl.addEventListener("input", recalc);
+    recalc();
+  });
+})();
+
 </script>
 {% endblock %}

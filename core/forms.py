@@ -1,6 +1,6 @@
 from django import forms
 from django.core.exceptions import ValidationError
-from home.models import SystemSettings
+from home.models import SystemSettings, ControlJob
 
 AGAIN_CHOICES = [(1, "x1"), (2, "x2"), (4, "x4"), (8, "x8"),
                  (16, "x16"), (32, "x32"), (64, "x64"),
@@ -56,4 +56,21 @@ class SettingsForm(forms.ModelForm):
         if low is not None and high is not None and low > high:
             self.add_error("temp_low", "LOW must be ≤ HIGH.")
             self.add_error("temp_high", "HIGH must be ≥ LOW.")
+        return cleaned
+    
+class StartJobForm(forms.Form):
+    mode = forms.ChoiceField(
+        choices=ControlJob.Mode.choices,
+        widget=forms.RadioSelect,
+    )
+    cycles_target = forms.IntegerField(min_value=1, required=False, widget=forms.NumberInput(attrs={"class": "form-control", "placeholder": "Number of cycles"}))
+    samples_target = forms.IntegerField(min_value=1, required=False, widget=forms.NumberInput(attrs={"class": "form-control", "placeholder": "Samples in machine"}))
+
+    def clean(self):
+        cleaned = super().clean()
+        mode = cleaned.get("mode")
+        if mode == ControlJob.Mode.FIXED and not cleaned.get("cycles_target"):
+            self.add_error("cycles_target", "Required for 'Run N cycles'.")
+        if mode == ControlJob.Mode.BY_SAMPLES and not cleaned.get("samples_target"):
+            self.add_error("samples_target", "Required for 'Run by samples'.")
         return cleaned
