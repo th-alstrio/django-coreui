@@ -424,3 +424,8 @@
 2025-08-25 19:10:06.909 CEST [71384] LOG:  checkpoint starting: shutdown immediate
 2025-08-25 19:10:06.920 CEST [71384] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.004 s, sync=0.002 s, total=0.013 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=0/1C44478, redo lsn=0/1C44478
 2025-08-25 19:10:06.945 CEST [64012] LOG:  database system is shut down
+2025-08-25 19:10:58.881 CEST [76336] LOG:  starting PostgreSQL 17.6 on x86_64-windows, compiled by msvc-19.44.35213, 64-bit
+2025-08-25 19:10:58.885 CEST [76336] LOG:  listening on IPv6 address "::1", port 5432
+2025-08-25 19:10:58.885 CEST [76336] LOG:  listening on IPv4 address "127.0.0.1", port 5432
+2025-08-25 19:10:58.962 CEST [46068] LOG:  database system was shut down at 2025-08-25 19:10:06 CEST
+2025-08-25 19:10:58.999 CEST [76336] LOG:  database system is ready to accept connections
