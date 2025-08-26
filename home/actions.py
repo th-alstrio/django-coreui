@@ -13,13 +13,16 @@ VERTICALS   = ["1", "2", "3"]
 # actions that render as buttons
 MODULE_ACTIONS = {
     "horizontal": [
-        Action("open",  "Open"),
-        Action("close", "Close"),
         Action("home",  "Home"),
+        Action("open_heater",  "Open Heater"),
+        Action("close_heater", "Close Heater"),
+        Action("led_on",  "LED ON"),
+        Action("led_off", "LED OFF"),
     ],
     "vertical": [
+        Action("home",  "Home"),
         Action("raise", "Raise"),
         Action("lower", "Lower"),
-        Action("home",  "Home"),
+        Action("safety", "Safety"),
     ],
 }
