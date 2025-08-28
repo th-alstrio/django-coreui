@@ -5,203 +5,312 @@
 <div class="container-lg px-4">
   <div class="d-flex align-items-center justify-content-between mt-4 mb-3">
     <h4 class="mb-0">Control</h4>
+
+    <!-- Mode toggle -->
+    <div class="btn-group btn-group-sm" role="group" aria-label="UI mode">
+      <input class="btn-check" type="radio" name="uiMode" id="ui-normal" value="normal" checked>
+      <label class="btn btn-outline-secondary" for="ui-normal">Normal</label>
+
+      <input class="btn-check" type="radio" name="uiMode" id="ui-expert" value="expert">
+      <label class="btn btn-outline-secondary" for="ui-expert">Expert</label>
+    </div>
   </div>
 
-  <div class="row g-4">
-  <div class="row g-4">
-    <!-- Left: start & controls -->
-    <div class="col-lg-8">
-      <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center">
-          <span>Control panel</span>
-          {% if job %}
-            <span class="badge bg-primary">Active: {{ job.get_mode_display }} — {{ job.get_status_display }}</span>
-          {% else %}
-            <span class="badge bg-secondary">Idle</span>
-          {% endif %}
-        </div>
+  <!-- NORMAL MODE (run controls + status) -->
+  <div id="normalWrap">
+    <div class="row g-4">
+      <!-- Left: start & controls -->
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Control panel</span>
+            {% if job %}
+              <span class="badge bg-primary">Active: {{ job.get_mode_display }} — {{ job.get_status_display }}</span>
+            {% else %}
+              <span class="badge bg-secondary">Idle</span>
+            {% endif %}
+          </div>
 
-        <div class="card-body">
-          <label class="form-label d-block mb-2">Run mode</label>
+          <div class="card-body">
+            <label class="form-label d-block mb-2">Run mode</label>
 
-          <!-- Start form (only this block is a form) -->
-          <form method="post" action="{% url 'control_start' %}" id="startForm">
-            {% csrf_token %}
+            <form method="post" action="{% url 'control_start' %}" id="startForm">
+              {% csrf_token %}
 
-            <!-- Nice toggle radios -->
-            <div class="btn-group btn-group-toggle flex-wrap mb-3" data-coreui-toggle="buttons">
-              <input class="btn-check" type="radio" name="mode" id="modeSingle" value="SINGLE" checked>
-              <label class="btn btn-outline-primary" for="modeSingle">Run 1</label>
+              <div class="btn-group btn-group-toggle flex-wrap mb-3" data-coreui-toggle="buttons">
+                <input class="btn-check" type="radio" name="mode" id="modeSingle" value="SINGLE" checked>
+                <label class="btn btn-outline-primary" for="modeSingle">Run 1</label>
 
-              <input class="btn-check" type="radio" name="mode" id="modeInfinite" value="INFINITE">
-              <label class="btn btn-outline-primary" for="modeInfinite">Run ∞</label>
+                <input class="btn-check" type="radio" name="mode" id="modeInfinite" value="INFINITE">
+                <label class="btn btn-outline-primary" for="modeInfinite">Run ∞</label>
 
-              <input class="btn-check" type="radio" name="mode" id="modeFixed" value="FIXED">
-              <label class="btn btn-outline-primary" for="modeFixed">Run N</label>
+                <input class="btn-check" type="radio" name="mode" id="modeFixed" value="FIXED">
+                <label class="btn btn-outline-primary" for="modeFixed">Run N</label>
 
-              <input class="btn-check" type="radio" name="mode" id="modeSamples" value="BY_SAMPLES">
-              <label class="btn btn-outline-primary" for="modeSamples">By samples</label>
-            </div>
-
-            <div class="row g-3">
-              <div class="col-md-6 d-none" id="cyclesTargetWrap">
-                <label for="id_cycles_target" class="form-label">Number of cycles</label>
-                <input type="number" min="1" name="cycles_target" id="id_cycles_target" class="form-control">
+                <input class="btn-check" type="radio" name="mode" id="modeSamples" value="BY_SAMPLES">
+                <label class="btn btn-outline-primary" for="modeSamples">By samples</label>
               </div>
-              <div class="col-md-6 d-none" id="samplesTargetWrap">
-                <label for="id_samples_target" class="form-label">Samples in machine</label>
-                <input type="number" min="1" name="samples_target" id="id_samples_target" class="form-control">
+
+              <div class="row g-3">
+                <div class="col-md-6 d-none" id="cyclesTargetWrap">
+                  <label for="id_cycles_target" class="form-label">Number of cycles</label>
+                  <input type="number" min="1" name="cycles_target" id="id_cycles_target" class="form-control">
+                </div>
+                <div class="col-md-6 d-none" id="samplesTargetWrap">
+                  <label for="id_samples_target" class="form-label">Samples in machine</label>
+                  <input type="number" min="1" name="samples_target" id="id_samples_target" class="form-control">
+                </div>
               </div>
-            </div>
 
-            <div class="mt-4">
-              <button type="submit" class="btn btn-success" {% if job %}disabled{% endif %}>Start</button>
-            </div>
-          </form>
+              <div class="mt-4">
+                <button type="submit" class="btn btn-success" {% if job %}disabled{% endif %}>Start</button>
+              </div>
+            </form>
 
-          {% if not job %}
-            <div class="small text-body-secondary mt-2">
-              Only one run can be active at a time. Start is disabled while a run is active.
-            </div>
-          {% endif %}
+            {% if not job %}
+              <div class="small text-body-secondary mt-2">
+                Only one run can be active at a time. Start is disabled while a run is active.
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="card-footer d-flex gap-2">
+            <form method="post" action="{% url 'control_pause' %}" class="d-inline">
+              {% csrf_token %}
+              <button class="btn btn-warning text-dark" {% if not job or job.status == "PAUSED" %}disabled{% endif %}>Pause</button>
+            </form>
+
+            <form method="post" action="{% url 'control_resume' %}" class="d-inline">
+              {% csrf_token %}
+              <button class="btn btn-primary" {% if not job or job.status != "PAUSED" %}disabled{% endif %}>Resume</button>
+            </form>
+
+            <button type="button" class="btn btn-danger ms-auto" id="stopBtn" {% if not job or job.status == "STOPPING" %}disabled{% endif %}>Stop</button>
+          </div>
         </div>
+      </div>
 
-        <div class="card-footer d-flex gap-2">
-          <!-- Separate forms so we don't nest them -->
-          <form method="post" action="{% url 'control_pause' %}" class="d-inline">
+      <!-- Right: status -->
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header">Status</div>
+          <div class="card-body">
+            {% if job %}
+              <div class="mb-2"><span class="small text-body-secondary">Mode</span><div class="fw-semibold">{{ job.get_mode_display }}</div></div>
+              <div class="mb-2"><span class="small text-body-secondary">State</span><div class="fw-semibold">{{ job.get_status_display }}</div></div>
+              <div class="mb-2"><span class="small text-body-secondary">Progress</span>
+                <div class="fw-semibold">{{ job.cycles_completed }}{% if job.cycles_target %} / {{ job.cycles_target }}{% endif %}</div>
+              </div>
+            {% else %}
+              <div class="text-body-secondary">No active run.</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stop confirm modal -->
+    <div class="modal fade" id="stopConfirm" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog"><div class="modal-content">
+        <div class="modal-header">
+          <h6 class="modal-title">Confirm stop</h6>
+          <button type="button" class="btn-close" data-coreui-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">Stopping will bring the thermocycler to a safe state. Continue?</div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-coreui-dismiss="modal">Cancel</button>
+          <form method="post" action="{% url 'control_stop' %}">
             {% csrf_token %}
-            <button class="btn btn-warning text-dark" {% if not job or job.status == "PAUSED" %}disabled{% endif %}>Pause</button>
+            <button type="submit" class="btn btn-danger">Yes, stop</button>
           </form>
+        </div>
+      </div></div>
+    </div>
+  </div>
 
-          <form method="post" action="{% url 'control_resume' %}" class="d-inline">
-            {% csrf_token %}
-            <button class="btn btn-primary" {% if not job or job.status != "PAUSED" %}disabled{% endif %}>Resume</button>
-          </form>
-
-          <button type="button" class="btn btn-danger ms-auto" id="stopBtn" {% if not job or job.status == "STOPPING" %}disabled{% endif %}>Stop</button>
+  <!-- EXPERT MODE (module actions) -->
+  <div id="expertWrap" class="d-none">
+    <div class="row g-4 mt-1">
+      <!-- CYCLE -->
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header d-flex align-items-center justify-content-between">
+            <span>Cycle</span>
+          </div>
+          <div class="card-body d-flex flex-wrap gap-3">
+            {% if actions.cycle %}
+              {% for a in actions.cycle %}
+                <div class="module-item" data-group="H" data-action="{{ a.slug }}">
+                  {% if a.fields %}
+                    <div class="input-group">
+                      {% for f in a.fields %}
+                        {% if f.type == "select" %}
+                          <select class="form-select" data-param="{{ f.name }}" {% if f.required %}required{% endif %}>
+                            {% for c in f.choices %}
+                              <option value="{{ c.value }}">{{ c.label|default:c.value }}</option>
+                            {% endfor %}
+                          </select>
+                        {% else %}
+                          <input type="number" class="form-control flex-grow-1" style="min-width: 8rem"
+                                 data-param="{{ f.name }}"
+                                 {% if f.min is not None %}min="{{ f.min }}"{% endif %}
+                                 {% if f.max is not None %}max="{{ f.max }}"{% endif %}
+                                 {% if f.step is not None %}step="{{ f.step }}"{% endif %}
+                                 placeholder="{{ f.label }}{% if f.min is not None or f.max is not None %} ({{ f.min|default_if_none:'' }}–{{ f.max|default_if_none:'' }}){% endif %}">
+                        {% endif %}
+                      {% endfor %}
+                      <button type="button" class="btn btn-outline-primary module-action">
+                        {{ a.button|default:a.label }}
+                      </button>
+                    </div>
+                  {% else %}
+                    <button type="button" class="btn btn-outline-primary module-action">
+                      {{ a.button|default:a.label }}
+                    </button>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="text-body-secondary">No cycle actions configured.</div>
+            {% endif %}
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- Right: status -->
-    <div class="col-lg-4">
-      <div class="card">
-        <div class="card-header">Status</div>
-        <div class="card-body">
-          {% if job %}
-            <div class="mb-2"><span class="small text-body-secondary">Mode</span><div class="fw-semibold">{{ job.get_mode_display }}</div></div>
-            <div class="mb-2"><span class="small text-body-secondary">State</span><div class="fw-semibold">{{ job.get_status_display }}</div></div>
-            <div class="mb-2"><span class="small text-body-secondary">Progress</span>
-              <div class="fw-semibold">{{ job.cycles_completed }}{% if job.cycles_target %} / {{ job.cycles_target }}{% endif %}</div>
+      <!-- HORIZONTALS -->
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header d-flex align-items-center justify-content-between">
+            <span>Horizontals</span>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Select horizontal">
+              <input class="btn-check" type="radio" name="hTarget" id="h-all" value="ALL" checked>
+              <label class="btn btn-outline-secondary" for="h-all">All</label>
+              {% for h in HORIZONTALS %}
+                <input class="btn-check" type="radio" name="hTarget" id="h-{{ forloop.counter }}" value="{{ h }}">
+                <label class="btn btn-outline-secondary" for="h-{{ forloop.counter }}">{{ h }}</label>
+              {% endfor %}
             </div>
-          {% else %}
-            <div class="text-body-secondary">No active run.</div>
-          {% endif %}
+          </div>
+          <div class="card-body d-flex flex-wrap gap-3">
+            {% if actions.horizontal %}
+              {% for a in actions.horizontal %}
+                <div class="module-item" data-group="H" data-action="{{ a.slug }}">
+                  {% if a.fields %}
+                    <div class="input-group">
+                      {% for f in a.fields %}
+                        {% if f.type == "select" %}
+                          <select class="form-select" data-param="{{ f.name }}" {% if f.required %}required{% endif %}>
+                            {% for c in f.choices %}
+                              <option value="{{ c.value }}">{{ c.label|default:c.value }}</option>
+                            {% endfor %}
+                          </select>
+                        {% else %}
+                          <input type="number" class="form-control flex-grow-1" style="min-width: 8rem"
+                                 data-param="{{ f.name }}"
+                                 {% if f.min is not None %}min="{{ f.min }}"{% endif %}
+                                 {% if f.max is not None %}max="{{ f.max }}"{% endif %}
+                                 {% if f.step is not None %}step="{{ f.step }}"{% endif %}
+                                 placeholder="{{ f.label }}{% if f.min is not None or f.max is not None %} ({{ f.min|default_if_none:'' }}–{{ f.max|default_if_none:'' }}){% endif %}">
+                        {% endif %}
+                      {% endfor %}
+                      <button type="button" class="btn btn-outline-primary module-action">
+                        {{ a.button|default:a.label }}
+                      </button>
+                    </div>
+                  {% else %}
+                    <button type="button" class="btn btn-outline-primary module-action">
+                      {{ a.button|default:a.label }}
+                    </button>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="text-body-secondary">No horizontal actions configured.</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- VERTICALS -->
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header d-flex align-items-center justify-content-between">
+            <span>Verticals</span>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Select vertical">
+              <input class="btn-check" type="radio" name="vTarget" id="v-all" value="ALL" checked>
+              <label class="btn btn-outline-secondary" for="v-all">All</label>
+              {% for v in VERTICALS %}
+                <input class="btn-check" type="radio" name="vTarget" id="v-{{ forloop.counter }}" value="{{ v }}">
+                <label class="btn btn-outline-secondary" for="v-{{ forloop.counter }}">{{ v }}</label>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="card-body d-flex flex-wrap gap-3">
+            {% if actions.vertical %}
+              {% for a in actions.vertical %}
+                <div class="module-item" data-group="V" data-action="{{ a.slug }}">
+                  {% if a.fields %}
+                    <div class="input-group">
+                      {% for f in a.fields %}
+                        {% if f.type == "select" %}
+                          <select class="form-select" data-param="{{ f.name }}" {% if f.required %}required{% endif %}>
+                            {% for c in f.choices %}
+                              <option value="{{ c.value }}">{{ c.label|default:c.value }}</option>
+                            {% endfor %}
+                          </select>
+                        {% else %}
+                          <input type="number" class="form-control flex-grow-1" style="min-width: 8rem"
+                                 data-param="{{ f.name }}"
+                                 {% if f.min is not None %}min="{{ f.min }}"{% endif %}
+                                 {% if f.max is not None %}max="{{ f.max }}"{% endif %}
+                                 {% if f.step is not None %}step="{{ f.step }}"{% endif %}
+                                 placeholder="{{ f.label }}{% if f.min is not None or f.max is not None %} ({{ f.min|default_if_none:'' }}–{{ f.max|default_if_none:'' }}){% endif %}">
+                        {% endif %}
+                      {% endfor %}
+                      <button type="button" class="btn btn-outline-primary module-action">
+                        {{ a.button|default:a.label }}
+                      </button>
+                    </div>
+                  {% else %}
+                    <button type="button" class="btn btn-outline-primary module-action">
+                      {{ a.button|default:a.label }}
+                    </button>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="text-body-secondary">No vertical actions configured.</div>
+            {% endif %}
+          </div>
         </div>
       </div>
     </div>
   </div>
-</div>
-
-<!-- Stop confirm modal -->
-<div class="modal fade" id="stopConfirm" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog"><div class="modal-content">
-    <div class="modal-header">
-      <h6 class="modal-title">Confirm stop</h6>
-      <button type="button" class="btn-close" data-coreui-dismiss="modal" aria-label="Close"></button>
-    </div>
-    <div class="modal-body">Stopping will bring the thermocycler to a safe state. Continue?</div>
-    <div class="modal-footer">
-      <button type="button" class="btn btn-secondary" data-coreui-dismiss="modal">Cancel</button>
-      <form method="post" action="{% url 'control_stop' %}">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-danger">Yes, stop</button>
-      </form>
-    </div>
-  </div></div>
-</div>
-
-<!-- Modules sections (stacked) -->
-<div class="row g-4 mt-1">
-
-  <!-- HORIZONTALS -->
-  <div class="col-12">
-    <div class="card">
-      <div class="card-header d-flex align-items-center justify-content-between">
-        <span>Horizontals</span>
-
-        <!-- compact radio group -->
-        <div class="btn-group btn-group-sm" role="group" aria-label="Select horizontal target" data-coreui-toggle="buttons">
-          <input class="btn-check" type="radio" name="hTarget" id="hAll" value="ALL" checked>
-          <label class="btn btn-outline-secondary" for="hAll">All</label>
-
-          {% for h in HORIZONTALS %}
-            <input class="btn-check" type="radio" name="hTarget" id="h{{ h }}" value="{{ h }}">
-            <label class="btn btn-outline-secondary" for="h{{ h }}">{{ h }}</label>
-          {% endfor %}
-        </div>
-      </div>
-
-      <div class="card-body">
-        <div class="d-flex flex-wrap gap-2">
-          {% if actions.horizontal %}
-            {% for a in actions.horizontal %}
-              <button type="button"
-                      class="btn btn-outline-primary btn-sm module-action"
-                      data-group="H"
-                      data-action="{{ a.slug }}">{{ a.label }}</button>
-            {% endfor %}
-          {% else %}
-            <div class="small text-body-secondary">No horizontal actions configured.</div>
-          {% endif %}
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- VERTICALS -->
-  <div class="col-12">
-    <div class="card">
-      <div class="card-header d-flex align-items-center justify-content-between">
-        <span>Verticals</span>
-
-        <!-- compact radio group -->
-        <div class="btn-group btn-group-sm" role="group" aria-label="Select vertical target" data-coreui-toggle="buttons">
-          <input class="btn-check" type="radio" name="vTarget" id="vAll" value="ALL" checked>
-          <label class="btn btn-outline-secondary" for="vAll">All</label>
-
-          {% for v in VERTICALS %}
-            <input class="btn-check" type="radio" name="vTarget" id="v{{ v }}" value="{{ v }}">
-            <label class="btn btn-outline-secondary" for="v{{ v }}">{{ v }}</label>
-          {% endfor %}
-        </div>
-      </div>
-
-      <div class="card-body">
-        <div class="d-flex flex-wrap gap-2">
-          {% if actions.vertical %}
-            {% for a in actions.vertical %}
-              <button type="button"
-                      class="btn btn-outline-primary btn-sm module-action"
-                      data-group="V"
-                      data-action="{{ a.slug }}">{{ a.label }}</button>
-            {% endfor %}
-          {% else %}
-            <div class="small text-body-secondary">No vertical actions configured.</div>
-          {% endif %}
-        </div>
-      </div>
-    </div>
-  </div>
-
-  {# FUTURE: Others #}
-  {# <div class="col-12"> ... </div> #}
-
 </div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
+// --- UI mode toggle (normal/expert)
+(function () {
+  const normal = document.getElementById('normalWrap');
+  const expert = document.getElementById('expertWrap');
+  const radios = document.querySelectorAll('input[name="uiMode"]');
+
+  const saved = localStorage.getItem('lirac.controlMode');
+  (saved === 'expert' ? document.getElementById('ui-expert') : document.getElementById('ui-normal')).checked = true;
+
+  function apply() {
+    const mode = document.querySelector('input[name="uiMode"]:checked').value;
+    normal.classList.toggle('d-none', mode !== 'normal');
+    expert.classList.toggle('d-none', mode !== 'expert');
+    localStorage.setItem('lirac.controlMode', mode);
+  }
+  radios.forEach(r => r.addEventListener('change', apply));
+  apply();
+})();
+
+// --- run form helpers (show/hide fields) + stop modal
 (function(){
   function updateFields() {
     const val = document.querySelector('input[name="mode"]:checked')?.value;
@@ -218,98 +327,113 @@
     });
   }
 })();
+
+// --- EXPERT actions (with spinner)
 (function(){
-  // --- helpers
+  // csrf
   function getCsrfToken() {
-    const name = 'csrftoken';
-    const cookieStr = document.cookie || '';
-    return cookieStr.split(';').map(c=>c.trim()).find(c=>c.startsWith(name+'='))?.split('=')[1] || '';
+    const name='csrftoken';
+    return (document.cookie||'').split(';').map(c=>c.trim()).find(c=>c.startsWith(name+'='))?.split('=')[1] || '';
   }
   const csrftoken = getCsrfToken();
 
-  const hSelect = document.getElementById('hSelect');
-  const vSelect = document.getElementById('vSelect');
+  // selected radio target
+  function selectedTarget(group) {
+    return (group === 'H'
+      ? document.querySelector('input[name="hTarget"]:checked')
+      : document.querySelector('input[name="vTarget"]:checked')
+    )?.value || 'ALL';
+  }
 
-  // Polling of a batch of commands until all completed/failed
+  // poll controller until all are done/failed
   async function pollUntilDone(ids) {
     const params = new URLSearchParams();
     ids.forEach(id => params.append('ids[]', id));
     for (;;) {
-      const res = await fetch("{% url 'module_action_status' %}?" + params.toString(), { credentials: 'same-origin' });
+      const res  = await fetch("{% url 'module_action_status' %}?"+params.toString(), { credentials: 'same-origin' });
       const data = await res.json();
-      const allDone = data.commands.every(c => (c.status === 'DONE' || c.status === 'FAILED'));
-      if (allDone) return data.commands;
+      const done = data.commands.every(c => (c.status === 'DONE' || c.status === 'FAILED'));
+      if (done) return data.commands;
       await new Promise(r => setTimeout(r, 1200));
     }
   }
 
-  async function fireModuleAction(btn) {
-    const group  = btn.dataset.group;        // 'H' or 'V'
-    const action = btn.dataset.action;       // e.g. 'open'
-    const target = (group === 'H' ? hSelect.value : vSelect.value);
+  async function fire(btn) {
+    const item   = btn.closest('.module-item');
+    const group  = item.dataset.group;     // 'H' or 'V'
+    const action = item.dataset.action;
+    const target = selectedTarget(group);
 
-    // disable + spinner
-    const originalHTML = btn.innerHTML;
+    // inline params
+    const params = {};
+    item.querySelectorAll('[data-param]').forEach(el => {
+      params[el.dataset.param] = el.value;
+    });
+
+    const original = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>' + (btn.dataset.label || 'Working');
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Working';
 
     try {
-      const form = new FormData();
-      form.append('group', group);
-      form.append('action', action);
-      form.append('target', target);
+      const body = new FormData();
+      body.append('group', group);
+      body.append('action', action);
+      body.append('target', target);
+      body.append('params', JSON.stringify(params));
 
-      const res = await fetch("{% url 'module_action' %}", {
+      const res  = await fetch("{% url 'module_action' %}", {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'X-CSRFToken': csrftoken },
-        body: form
+        body
       });
       const data = await res.json();
-      if (!data.ok) throw new Error('Server rejected');
+      if (!data.ok) throw new Error('server rejected');
 
       const ids = data.commands.map(c => c.id);
       const results = await pollUntilDone(ids);
+      const failed  = results.some(r => r.status === 'FAILED');
 
-      const failed = results.filter(r => r.status === 'FAILED');
-      if (failed.length) {
-        btn.classList.remove('btn-outline-primary');
-        btn.classList.add('btn-outline-danger');
-        btn.innerHTML = 'Failed';
-        setTimeout(() => {
-          btn.classList.remove('btn-outline-danger');
-          btn.classList.add('btn-outline-primary');
-          btn.innerHTML = originalHTML;
-          btn.disabled = false;
-        }, 2500);
-      } else {
-        btn.classList.remove('btn-outline-primary');
-        btn.classList.add('btn-outline-success');
-        btn.innerHTML = 'Done';
-        setTimeout(() => {
-          btn.classList.remove('btn-outline-success');
-          btn.classList.add('btn-outline-primary');
-          btn.innerHTML = originalHTML;
-          btn.disabled = false;
-        }, 1200);
-      }
+      btn.classList.remove('btn-outline-primary');
+      btn.classList.add(failed ? 'btn-outline-danger' : 'btn-outline-success');
+      btn.textContent = failed ? 'Failed' : 'Done';
+
+      setTimeout(() => {
+        btn.classList.remove('btn-outline-success','btn-outline-danger');
+        btn.classList.add('btn-outline-primary');
+        btn.innerHTML = original;
+        btn.disabled = false;
+      }, failed ? 2000 : 1200);
+
     } catch (e) {
       btn.classList.remove('btn-outline-primary');
       btn.classList.add('btn-outline-danger');
-      btn.innerHTML = 'Error';
+      btn.textContent = 'Error';
       setTimeout(() => {
         btn.classList.remove('btn-outline-danger');
         btn.classList.add('btn-outline-primary');
-        btn.innerHTML = originalHTML;
+        btn.innerHTML = original;
         btn.disabled = false;
       }, 2000);
     }
   }
 
-  // wire buttons
-  document.querySelectorAll('.module-action').forEach(btn => {
-    btn.addEventListener('click', () => fireModuleAction(btn));
+  // bind once (only expert buttons)
+  function bindExpertButtons() {
+    document.querySelectorAll('#expertWrap .module-action:not([data-bound])').forEach(b => {
+      b.dataset.bound = '1';
+      b.addEventListener('click', () => fire(b));
+    });
+  }
+  bindExpertButtons();
+
+  // also (re)bind when switching into expert mode
+  document.querySelectorAll('input[name="uiMode"]').forEach(r => {
+    r.addEventListener('change', () => {
+      if (document.getElementById('ui-expert').checked) bindExpertButtons();
+    });
   });
 })();
 </script>
 {% endblock %}
+

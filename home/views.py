@@ -8,22 +8,109 @@ from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.db import IntegrityError, transaction
 from django.http import HttpResponseBadRequest, HttpResponseRedirect
+from django.utils import timezone
+
+from statistics import fmean
 
 from .models import SystemSettings
+from home.services.events import event_counts
 from core.forms import SettingsForm
 from home.services.system_stats import get_system_stats
 from core.forms import StartJobForm
 from .models import ControlJob, ControllerCommand, ModuleCommand
 from .actions import MODULE_ACTIONS, HORIZONTALS, VERTICALS
+from home.models import Event, SystemSettings
+from home.services.events import recent_events
 
 # Create your views here.
+
+TEMP_DELTA_MAX = 2.0  # °C – manual range for “OK vs red” (tweak in code)
+
+def _pairs(small_list, large_list):
+    # 9 pairs for the O-side (small, large)
+    return [{"small": s, "large": l} for s, l in zip(small_list, large_list)]
 
 def index(request):
     # Page from the theme 
     return render(request, 'home/index.html')
 
+def _controller_names(num_levels: int):
+    names = []
+    # movement controllers (one more than levels): E1..E(n+1)
+    for i in range(1, num_levels + 2):
+        names.append(f"MC E{i}")
+    # heater controllers: per level E#O1..3 and E#F1..3
+    for lvl in range(1, num_levels + 1):
+        for side in ("O", "F"):
+            for idx in (1,2,3):
+                names.append(f"HC E{lvl}{side}{idx}")
+    return names
+
+@login_required
 def status(request):
-    return render(request, 'status.html')
+    settings = SystemSettings.objects.first()
+    num_levels = settings.num_levels if settings else 0
+    names = _controller_names(num_levels)
+
+    # last event (if any) per controller -> compute status
+    latest = {n: Event.objects.filter(controller=n).order_by("-created_at").first()
+              for n in names}
+
+    def status_of(ev: Event|None):
+        if not ev: return ("READY", "Ready")
+        if ev.level == Event.Level.ERROR:   return ("ERROR", ev.message)
+        if ev.level == Event.Level.WARNING: return ("WARNING", ev.message)
+        return ("READY", "Ready")
+
+    controllers = []
+    for n in names:
+        ev = latest[n]
+        state, text = status_of(ev)
+        controllers.append({
+            "name": n,
+            "state": state,            # READY / WARNING / ERROR
+            "text": text,              # short message
+            "when": getattr(ev, "created_at", None),
+        })
+
+    # CAN “terminal” — show recent CAN-tagged events
+    can_msgs = recent_events(limit=200, controller="CAN")
+
+    # temperature data placeholder (to be fed by your new module later)
+    temps = {
+        "E1F": [0.1]*36,                     # 36 small units
+        "E2F": [0.2]*36,
+        "E1O_pairs": _pairs([0.1]*9, [0.3]*9),  # 9 small + 9 large
+        "E2O_pairs": _pairs([0.2]*9, [0.2]*9),
+    }
+
+    means = {
+        "E1F": (fmean(abs(x) for x in temps["E1F"]) if temps["E1F"] else 0.0),
+        "E2F": (fmean(abs(x) for x in temps["E2F"]) if temps["E2F"] else 0.0),
+        # mean across both small & large for O-sides
+        "E1O": fmean([abs(p["small"]) for p in temps["E1O_pairs"]] +
+                    [abs(p["large"]) for p in temps["E1O_pairs"]]),
+        "E2O": fmean([abs(p["small"]) for p in temps["E2O_pairs"]] +
+                    [abs(p["large"]) for p in temps["E2O_pairs"]]),
+    }
+
+    ctx = {
+        "controllers": controllers,
+        "can_msgs": can_msgs,
+        "temps": temps,
+        "num_levels": num_levels,
+        "temp_means": means,
+        "TEMP_DELTA_MAX": TEMP_DELTA_MAX,
+        # CAN messages list of dicts or model objects
+        "can_msgs": can_msgs,  # iterable with fields: ts/message/level/source (whatever you have)
+        # Optional: latest temperature snapshot (wire real data later)
+        # "temps": {"E1F":[...36...], "E1O":[...9 pairs...], "E2F":[...36...], "E2O":[...9 pairs...]}
+
+        # Ranges for template loops
+        "r36": range(1, 37),
+        "r9": range(1, 10),
+    }
+    return render(request, "status.html", ctx)
 
 @login_required
 def control(request):
@@ -202,3 +289,23 @@ def module_action_status(request):
         for c in qs
     ]
     return JsonResponse({"ok": True, "commands": data})
+
+@login_required
+def settings_view(request):
+    instance = SystemSettings.objects.first()
+    if request.method == "POST":
+        form = SettingsForm(request.POST, instance=instance)
+        if form.is_valid():
+            form.save()
+            return redirect("settings")
+    else:
+        form = SettingsForm(instance=instance)
+
+    # if you have a cycle-start timestamp handy, pass it; else None
+    since = request.session.get("power_cycle_started_at")  # or from your stats service
+    ctx = {
+        "form": form,
+        "stats": get_system_stats(),
+        "event_counts": event_counts(since=since),
+    }
+    return render(request, "settings.html", ctx)

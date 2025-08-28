@@ -440,3 +440,130 @@
 2025-08-25 19:18:45.517 CEST [39748] LOG:  checkpoint starting: shutdown immediate
 2025-08-25 19:18:45.526 CEST [39748] LOG:  checkpoint complete: wrote 0 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.011 s; sync files=0, longest=0.000 s, average=0.000 s; distance=0 kB, estimate=0 kB; lsn=0/1C44630, redo lsn=0/1C44630
 2025-08-25 19:18:45.552 CEST [76336] LOG:  database system is shut down
+2025-08-25 19:19:58.281 CEST [76440] LOG:  starting PostgreSQL 17.6 on x86_64-windows, compiled by msvc-19.44.35213, 64-bit
+2025-08-25 19:19:58.285 CEST [76440] LOG:  listening on IPv6 address "::1", port 5432
+2025-08-25 19:19:58.285 CEST [76440] LOG:  listening on IPv4 address "127.0.0.1", port 5432
+2025-08-25 19:19:58.350 CEST [42280] LOG:  database system was shut down at 2025-08-25 19:18:45 CEST
+2025-08-25 19:19:58.403 CEST [76440] LOG:  database system is ready to accept connections
+2025-08-25 19:24:58.345 CEST [69884] LOG:  checkpoint starting: time
+2025-08-25 19:24:58.805 CEST [69884] LOG:  checkpoint complete: wrote 7 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.443 s, sync=0.005 s, total=0.461 s; sync files=6, longest=0.002 s, average=0.001 s; distance=2 kB, estimate=2 kB; lsn=0/1C45090, redo lsn=0/1C45038
+2025-08-26 11:24:38.554 CEST [69884] LOG:  checkpoint starting: time
+2025-08-26 11:24:38.690 CEST [69884] LOG:  checkpoint complete: wrote 2 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.116 s, sync=0.003 s, total=0.145 s; sync files=2, longest=0.002 s, average=0.002 s; distance=2 kB, estimate=2 kB; lsn=0/1C458C8, redo lsn=0/1C45870
+2025-08-26 12:09:38.749 CEST [69884] LOG:  checkpoint starting: time
+2025-08-26 12:09:40.006 CEST [69884] LOG:  checkpoint complete: wrote 12 buffers (0.1%); 0 WAL file(s) added, 0 removed, 0 recycled; write=1.235 s, sync=0.009 s, total=1.258 s; sync files=9, longest=0.002 s, average=0.001 s; distance=4 kB, estimate=4 kB; lsn=0/1C46AE0, redo lsn=0/1C46A88
+2025-08-26 14:44:38.260 CEST [69884] LOG:  checkpoint starting: time
+2025-08-26 14:44:38.717 CEST [69884] LOG:  checkpoint complete: wrote 5 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.440 s, sync=0.004 s, total=0.458 s; sync files=5, longest=0.002 s, average=0.001 s; distance=5 kB, estimate=5 kB; lsn=0/1C48148, redo lsn=0/1C480F0
+2025-08-26 14:49:38.732 CEST [69884] LOG:  checkpoint starting: time
+2025-08-26 14:49:39.185 CEST [69884] LOG:  checkpoint complete: wrote 5 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.440 s, sync=0.004 s, total=0.454 s; sync files=5, longest=0.002 s, average=0.001 s; distance=5 kB, estimate=5 kB; lsn=0/1C49580, redo lsn=0/1C49528
+2025-08-27 08:23:10.964 CEST [69884] LOG:  checkpoint starting: time
+2025-08-27 08:23:11.423 CEST [69884] LOG:  checkpoint complete: wrote 5 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.440 s, sync=0.006 s, total=0.463 s; sync files=5, longest=0.004 s, average=0.002 s; distance=5 kB, estimate=5 kB; lsn=0/1C4AAE8, redo lsn=0/1C4AA90
+2025-08-27 13:02:50.844 CEST [76440] LOG:  received fast shutdown request
+2025-08-27 13:02:50.850 CEST [76440] LOG:  aborting any active transactions
+2025-08-27 13:02:50.855 CEST [28376] ERROR:  canceling statement due to user request
+2025-08-27 13:02:50.880 CEST [76440] LOG:  background worker "logical replication launcher" (PID 28376) exited with exit code 1
+2025-08-27 13:02:50.881 CEST [69884] LOG:  shutting down
+2025-08-27 13:02:50.883 CEST [69884] LOG:  checkpoint starting: shutdown immediate
+2025-08-27 13:02:50.916 CEST [69884] LOG:  checkpoint complete: wrote 0 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.009 s, sync=0.001 s, total=0.035 s; sync files=0, longest=0.000 s, average=0.000 s; distance=0 kB, estimate=5 kB; lsn=0/1C4AB98, redo lsn=0/1C4AB98
+2025-08-27 13:02:50.945 CEST [76440] LOG:  database system is shut down
+2025-08-27 13:33:24.383 CEST [74736] LOG:  starting PostgreSQL 17.6 on x86_64-windows, compiled by msvc-19.44.35213, 64-bit
+2025-08-27 13:33:24.388 CEST [74736] LOG:  listening on IPv6 address "::1", port 5432
+2025-08-27 13:33:24.388 CEST [74736] LOG:  listening on IPv4 address "127.0.0.1", port 5432
+2025-08-27 13:33:24.458 CEST [62196] LOG:  database system was shut down at 2025-08-27 13:02:50 CEST
+2025-08-27 13:33:24.512 CEST [74736] LOG:  database system is ready to accept connections
+2025-08-27 13:38:24.460 CEST [75916] LOG:  checkpoint starting: time
+2025-08-27 13:38:24.477 CEST [75916] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.003 s, sync=0.002 s, total=0.017 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=0/1C4ACA0, redo lsn=0/1C4AC48
+2025-08-27 13:53:24.506 CEST [75916] LOG:  checkpoint starting: time
+2025-08-27 13:53:24.945 CEST [75916] LOG:  checkpoint complete: wrote 5 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.429 s, sync=0.003 s, total=0.440 s; sync files=5, longest=0.001 s, average=0.001 s; distance=6 kB, estimate=6 kB; lsn=0/1C4C4B8, redo lsn=0/1C4C460
+2025-08-27 17:33:25.279 CEST [75916] LOG:  checkpoint starting: time
+2025-08-27 17:33:25.742 CEST [75916] LOG:  checkpoint complete: wrote 5 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.445 s, sync=0.004 s, total=0.474 s; sync files=5, longest=0.002 s, average=0.001 s; distance=6 kB, estimate=6 kB; lsn=0/1C4DEC8, redo lsn=0/1C4DE70
+2025-08-27 17:37:59.922 CEST [74736] LOG:  received fast shutdown request
+2025-08-27 17:37:59.924 CEST [74736] LOG:  aborting any active transactions
+2025-08-27 17:37:59.924 CEST [80376] ERROR:  canceling statement due to user request
+2025-08-27 17:37:59.925 CEST [48608] FATAL:  terminating connection due to administrator command
+2025-08-27 17:37:59.947 CEST [74736] LOG:  background worker "logical replication launcher" (PID 80376) exited with exit code 1
+2025-08-27 17:37:59.955 CEST [75916] LOG:  shutting down
+2025-08-27 17:37:59.957 CEST [75916] LOG:  checkpoint starting: shutdown immediate
+2025-08-27 17:37:59.977 CEST [75916] LOG:  checkpoint complete: wrote 11 buffers (0.1%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.007 s, sync=0.006 s, total=0.022 s; sync files=11, longest=0.001 s, average=0.001 s; distance=4 kB, estimate=6 kB; lsn=0/1C4F028, redo lsn=0/1C4F028
+2025-08-27 17:38:00.016 CEST [74736] LOG:  database system is shut down
+2025-08-27 17:38:43.668 CEST [30064] LOG:  starting PostgreSQL 17.6 on x86_64-windows, compiled by msvc-19.44.35213, 64-bit
+2025-08-27 17:38:43.673 CEST [30064] LOG:  listening on IPv6 address "::1", port 5432
+2025-08-27 17:38:43.673 CEST [30064] LOG:  listening on IPv4 address "127.0.0.1", port 5432
+2025-08-27 17:38:43.734 CEST [85508] LOG:  database system was shut down at 2025-08-27 17:37:59 CEST
+2025-08-27 17:38:43.788 CEST [30064] LOG:  database system is ready to accept connections
+2025-08-27 17:43:43.733 CEST [65800] LOG:  checkpoint starting: time
+2025-08-27 17:43:44.081 CEST [65800] LOG:  checkpoint complete: wrote 6 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.331 s, sync=0.004 s, total=0.348 s; sync files=5, longest=0.001 s, average=0.001 s; distance=1 kB, estimate=1 kB; lsn=0/1C4F6B8, redo lsn=0/1C4F660
+2025-08-27 20:03:43.231 CEST [65800] LOG:  checkpoint starting: time
+2025-08-27 20:03:43.705 CEST [65800] LOG:  checkpoint complete: wrote 5 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.448 s, sync=0.004 s, total=0.476 s; sync files=5, longest=0.001 s, average=0.001 s; distance=7 kB, estimate=7 kB; lsn=0/1C51310, redo lsn=0/1C512B8
+2025-08-27 23:04:42.017 CEST [30064] LOG:  received fast shutdown request
+2025-08-27 23:04:42.021 CEST [30064] LOG:  aborting any active transactions
+2025-08-27 23:04:42.022 CEST [87624] ERROR:  canceling statement due to user request
+2025-08-27 23:04:42.022 CEST [87624] STATEMENT:  
+	            SELECT
+	                c.relname,
+	                CASE
+	                    WHEN c.relispartition THEN 'p'
+	                    WHEN c.relkind IN ('m', 'v') THEN 'v'
+	                    ELSE 't'
+	                END,
+	                obj_description(c.oid, 'pg_class')
+	            FROM pg_catalog.pg_class c
+	            LEFT JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+	            WHERE c.relkind IN ('f', 'm', 'p', 'r', 'v')
+	                AND n.nspname NOT IN ('pg_catalog', 'pg_toast')
+	                AND pg_catalog.pg_table_is_visible(c.oid)
+	        
+2025-08-27 23:04:42.022 CEST [11484] ERROR:  canceling statement due to user request
+2025-08-27 23:04:42.023 CEST [87624] FATAL:  terminating connection due to administrator command
+2025-08-27 23:04:42.060 CEST [30064] LOG:  background worker "logical replication launcher" (PID 11484) exited with exit code 1
+2025-08-27 23:04:42.060 CEST [65800] LOG:  shutting down
+2025-08-27 23:04:42.063 CEST [65800] LOG:  checkpoint starting: shutdown immediate
+2025-08-27 23:04:42.090 CEST [65800] LOG:  checkpoint complete: wrote 2 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.011 s, sync=0.002 s, total=0.030 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=6 kB; lsn=0/1C513C0, redo lsn=0/1C513C0
+2025-08-27 23:04:42.124 CEST [30064] LOG:  database system is shut down
+2025-08-27 23:04:46.055 CEST [61124] LOG:  starting PostgreSQL 17.6 on x86_64-windows, compiled by msvc-19.44.35213, 64-bit
+2025-08-27 23:04:46.063 CEST [61124] LOG:  listening on IPv6 address "::1", port 5432
+2025-08-27 23:04:46.063 CEST [61124] LOG:  listening on IPv4 address "127.0.0.1", port 5432
+2025-08-27 23:04:46.123 CEST [37280] LOG:  database system was shut down at 2025-08-27 23:04:42 CEST
+2025-08-27 23:04:46.161 CEST [61124] LOG:  database system is ready to accept connections
+2025-08-27 23:09:46.126 CEST [87708] LOG:  checkpoint starting: time
+2025-08-27 23:09:54.987 CEST [87708] LOG:  checkpoint complete: wrote 84 buffers (0.5%); 0 WAL file(s) added, 0 removed, 0 recycled; write=8.809 s, sync=0.042 s, total=8.861 s; sync files=63, longest=0.005 s, average=0.001 s; distance=358 kB, estimate=358 kB; lsn=0/1CAADE0, redo lsn=0/1CAAD50
+2025-08-27 23:19:39.509 CEST [61124] LOG:  received fast shutdown request
+2025-08-27 23:19:39.511 CEST [61124] LOG:  aborting any active transactions
+2025-08-27 23:19:39.511 CEST [14068] FATAL:  terminating connection due to administrator command
+2025-08-27 23:19:39.513 CEST [88784] ERROR:  canceling statement due to user request
+2025-08-27 23:19:39.536 CEST [61124] LOG:  background worker "logical replication launcher" (PID 88784) exited with exit code 1
+2025-08-27 23:19:39.543 CEST [87708] LOG:  shutting down
+2025-08-27 23:19:39.545 CEST [87708] LOG:  checkpoint starting: shutdown immediate
+2025-08-27 23:19:39.555 CEST [87708] LOG:  checkpoint complete: wrote 1 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.001 s, total=0.012 s; sync files=1, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=322 kB; lsn=0/1CAAE90, redo lsn=0/1CAAE90
+2025-08-27 23:19:39.589 CEST [61124] LOG:  database system is shut down
+2025-08-27 23:19:42.378 CEST [81804] LOG:  starting PostgreSQL 17.6 on x86_64-windows, compiled by msvc-19.44.35213, 64-bit
+2025-08-27 23:19:42.388 CEST [81804] LOG:  listening on IPv6 address "::1", port 5432
+2025-08-27 23:19:42.388 CEST [81804] LOG:  listening on IPv4 address "127.0.0.1", port 5432
+2025-08-27 23:19:42.474 CEST [51452] LOG:  database system was shut down at 2025-08-27 23:19:39 CEST
+2025-08-27 23:19:42.536 CEST [81804] LOG:  database system is ready to accept connections
+2025-08-27 23:24:42.470 CEST [70452] LOG:  checkpoint starting: time
+2025-08-27 23:24:42.819 CEST [70452] LOG:  checkpoint complete: wrote 6 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.333 s, sync=0.004 s, total=0.350 s; sync files=4, longest=0.002 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=0/1CAAF98, redo lsn=0/1CAAF40
+2025-08-27 23:28:16.291 CEST [81804] LOG:  received fast shutdown request
+2025-08-27 23:28:16.293 CEST [81804] LOG:  aborting any active transactions
+2025-08-27 23:28:16.294 CEST [87368] FATAL:  terminating connection due to administrator command
+2025-08-27 23:28:16.297 CEST [57860] ERROR:  canceling statement due to user request
+2025-08-27 23:28:16.332 CEST [81804] LOG:  background worker "logical replication launcher" (PID 57860) exited with exit code 1
+2025-08-27 23:28:16.333 CEST [70452] LOG:  shutting down
+2025-08-27 23:28:16.336 CEST [70452] LOG:  checkpoint starting: shutdown immediate
+2025-08-27 23:28:16.353 CEST [70452] LOG:  checkpoint complete: wrote 0 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.001 s, total=0.020 s; sync files=0, longest=0.000 s, average=0.000 s; distance=0 kB, estimate=0 kB; lsn=0/1CAB048, redo lsn=0/1CAB048
+2025-08-27 23:28:16.382 CEST [81804] LOG:  database system is shut down
+2025-08-27 23:28:20.400 CEST [21968] LOG:  starting PostgreSQL 17.6 on x86_64-windows, compiled by msvc-19.44.35213, 64-bit
+2025-08-27 23:28:20.404 CEST [21968] LOG:  listening on IPv6 address "::1", port 5432
+2025-08-27 23:28:20.404 CEST [21968] LOG:  listening on IPv4 address "127.0.0.1", port 5432
+2025-08-27 23:28:20.470 CEST [88952] LOG:  database system was shut down at 2025-08-27 23:28:16 CEST
+2025-08-27 23:28:20.518 CEST [21968] LOG:  database system is ready to accept connections
+2025-08-27 23:33:20.465 CEST [76852] LOG:  checkpoint starting: time
+2025-08-27 23:33:20.484 CEST [76852] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.004 s, sync=0.003 s, total=0.020 s; sync files=2, longest=0.002 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=0/1CAB150, redo lsn=0/1CAB0F8
+2025-08-28 00:14:53.918 CEST [21968] LOG:  received fast shutdown request
+2025-08-28 00:14:53.921 CEST [21968] LOG:  aborting any active transactions
+2025-08-28 00:14:53.921 CEST [84220] FATAL:  terminating connection due to administrator command
+2025-08-28 00:14:53.923 CEST [88312] ERROR:  canceling statement due to user request
+2025-08-28 00:14:53.942 CEST [21968] LOG:  background worker "logical replication launcher" (PID 88312) exited with exit code 1
+2025-08-28 00:14:53.946 CEST [76852] LOG:  shutting down
+2025-08-28 00:14:53.948 CEST [76852] LOG:  checkpoint starting: shutdown immediate
+2025-08-28 00:14:53.960 CEST [76852] LOG:  checkpoint complete: wrote 0 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.003 s, sync=0.001 s, total=0.014 s; sync files=0, longest=0.000 s, average=0.000 s; distance=0 kB, estimate=0 kB; lsn=0/1CAB200, redo lsn=0/1CAB200
+2025-08-28 00:14:53.976 CEST [21968] LOG:  database system is shut down

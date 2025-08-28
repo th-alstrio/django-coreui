@@ -1,7 +1,241 @@
 {% extends "layouts/base.html" %}
+{% load static %}
+
 {% block content %}
-<div class="container-lg py-4">
-  <h2 class="mb-3">Status</h2>
-  <p>System status goes here.</p>
+<div class="container-lg px-4">
+  <div class="d-flex align-items-center justify-content-between mt-4 mb-3">
+    <h4 class="mb-0">Status</h4>
+  </div>
+
+  <!-- CONTROLLER STATUS (bare tiles, 3 per row) -->
+  <div class="row g-3 align-items-stretch">
+    {% for c in controllers %}
+      <div class="col-12 col-md-4">
+        <div class="ctlr
+          {% if c.state == 'READY' or c.state == 'RUNNING' %} ok
+          {% elif c.state == 'WARN' %} warn
+          {% elif c.state == 'ERROR' %} err
+          {% else %} off
+          {% endif %}">
+          <span class="dot" aria-hidden="true"></span>
+          <div class="titles">
+            <div class="name">{{ c.name }}</div>
+            <div class="sub">{{ c.kind }}</div>
+            {% if c.message %}
+              {% if c.state == 'WARN' or c.state == 'ERROR' %}
+                <div class="msg">{{ c.message }}</div>
+              {% endif %}
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12 text-body-secondary">No controllers discovered yet.</div>
+    {% endfor %}
+  </div>
+
+  <!-- CAN + TEMPERATURES (equal height) -->
+  <div class="row g-4 mt-1 align-items-stretch">
+    <!-- CAN -->
+    <div class="col-12 col-lg-6 d-flex">
+      <div class="card w-100 h-100">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <span>CAN status</span>
+          <div class="small text-body-secondary">latest {{ can_msgs|default:""|length }}</div>
+        </div>
+        <div class="card-body p-0">
+          <div class="terminal">
+            {% if can_msgs %}
+              {% for msg in can_msgs %}
+                <div class="line">
+                  [{% if msg.ts %}{{ msg.ts|date:"H:i:s" }}{% else %}--:--:--{% endif %}]
+                  {% if msg.level %}[{{ msg.level|upper }}]{% endif %}
+                  {% if msg.source %}({{ msg.source }}){% endif %}
+                  {{ msg.message|default:msg }}
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="line">[--:--:--] (INFO) No CAN frames yet…</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEMPERATURE TRACKER -->
+    <div class="col-12 col-lg-6 d-flex">
+      <div id="tempPanel" class="card w-100 h-100" data-th="{{ TEMP_DELTA_MAX|default:'2.0' }}">
+        <div class="card-header">Temperature overview</div>
+        <div class="card-body p-3 temp-scroll">
+
+          <!-- E1F -->
+          <section class="t-sec" data-side="E1F">
+            <header class="t-head">
+              <strong>E1F</strong>
+              {% if temp_means.E1F %}
+                <span class="small text-body-secondary stat"
+                      data-default="mean |Δ|: {{ temp_means.E1F|floatformat:2 }}°C">
+                  mean |Δ|: {{ temp_means.E1F|floatformat:2 }}°C
+                </span>
+              {% else %}
+                <span class="small text-body-secondary stat" data-default="—">—</span>
+              {% endif %}
+            </header>
+            <div class="t-bars">
+              {% for i in r36 %}
+                <span class="u small" data-pos="{{ i }}" data-temp="" data-delta=""></span>
+              {% endfor %}
+            </div>
+          </section>
+
+          <!-- E1O -->
+          <section class="t-sec" data-side="E1O">
+            <header class="t-head">
+              <strong>E1O</strong>
+              {% if temp_means.E1O %}
+                <span class="small text-body-secondary stat"
+                      data-default="mean |Δ|: {{ temp_means.E1O|floatformat:2 }}°C">
+                  mean |Δ|: {{ temp_means.E1O|floatformat:2 }}°C
+                </span>
+              {% else %}
+                <span class="small text-body-secondary stat" data-default="—">—</span>
+              {% endif %}
+            </header>
+            <div class="t-bars">
+              {% for j in r9 %}
+                <span class="u small" data-pos="S{{ j }}" data-temp="" data-delta=""></span>
+                <span class="u large" data-pos="L{{ j }}" data-temp="" data-delta=""></span>
+              {% endfor %}
+            </div>
+          </section>
+
+          <!-- E2F -->
+          <section class="t-sec" data-side="E2F">
+            <header class="t-head">
+              <strong>E2F</strong>
+              {% if temp_means.E2F %}
+                <span class="small text-body-secondary stat"
+                      data-default="mean |Δ|: {{ temp_means.E2F|floatformat:2 }}°C">
+                  mean |Δ|: {{ temp_means.E2F|floatformat:2 }}°C
+                </span>
+              {% else %}
+                <span class="small text-body-secondary stat" data-default="—">—</span>
+              {% endif %}
+            </header>
+            <div class="t-bars">
+              {% for i in r36 %}
+                <span class="u small" data-pos="{{ i }}" data-temp="" data-delta=""></span>
+              {% endfor %}
+            </div>
+          </section>
+
+          <!-- E2O -->
+          <section class="t-sec" data-side="E2O">
+            <header class="t-head">
+              <strong>E2O</strong>
+              {% if temp_means.E2O %}
+                <span class="small text-body-secondary stat"
+                      data-default="mean |Δ|: {{ temp_means.E2O|floatformat:2 }}°C">
+                  mean |Δ|: {{ temp_means.E2O|floatformat:2 }}°C
+                </span>
+              {% else %}
+                <span class="small text-body-secondary stat" data-default="—">—</span>
+              {% endif %}
+            </header>
+            <div class="t-bars">
+              {% for j in r9 %}
+                <span class="u small" data-pos="S{{ j }}" data-temp="" data-delta=""></span>
+                <span class="u large" data-pos="L{{ j }}" data-temp="" data-delta=""></span>
+              {% endfor %}
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
+
+<style>
+  :root { --tracker-green:#22c55e; --pane-h:420px; }
+
+  /* Controller tiles */
+  .ctlr{display:flex;align-items:center;gap:.5rem;border:1px solid var(--cui-border-color,#dee2e6);border-radius:.5rem;padding:.5rem .75rem;min-height:52px;background:#fff}
+  .ctlr .dot{width:10px;height:10px;border-radius:50%;background:#adb5bd;flex:0 0 10px}
+  .ctlr.ok .dot{background:var(--tracker-green)} .ctlr.warn .dot{background:#ffc107} .ctlr.err .dot{background:#dc3545}
+  .ctlr.off{opacity:.75}
+  .ctlr .titles{flex:1;min-width:0}
+  .ctlr .name{font-weight:600;font-size:.9rem;line-height:1.1}
+  .ctlr .sub{font-size:.75rem;color:var(--cui-secondary-color,#6c757d);line-height:1.1}
+  .ctlr .msg{margin-top:.15rem;font-size:.7rem;color:#6c757d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* Terminal */
+  .terminal{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;background:#0b0d0e;color:#d1d5db;height:var(--pane-h);overflow:auto;padding:.75rem 1rem;border-top:1px solid rgba(255,255,255,.06);border-radius:0 0 .5rem .5rem}
+  .terminal .line{white-space:pre}
+
+  /* Temps panel */
+  .temp-scroll{
+    height:var(--pane-h);
+    overflow:auto;
+    display:flex;               /* distribute rows vertically */
+    flex-direction:column;
+    justify-content:space-evenly; /* fills vertical space without resizing bars */
+    gap:0;
+  }
+  .t-sec{margin:0;}
+  .t-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.35rem}
+  .t-bars{display:flex;gap:4px;align-items:center}
+  .u{height:18px;border-radius:4px;display:inline-block;background:var(--tracker-green)}
+  .u.bad{background:#dc3545}
+  .u.nodata{background:#adb5bd;opacity:.9} /* grey when no data */
+  .u.small{flex:1 1 0}
+  .u.large{flex:3 1 0}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/* Color bars & hover label. Grey if no data. */
+(function(){
+  const panel = document.getElementById('tempPanel');
+  if (!panel) return;
+  const th = parseFloat(panel.dataset.th || '2.0');
+
+  panel.querySelectorAll('.u').forEach(el => {
+    const dRaw = el.dataset.delta;
+    const tRaw = el.dataset.temp;
+    const d = parseFloat(dRaw);
+
+    const hasDelta = Number.isFinite(d);
+    const hasTemp  = !!tRaw && tRaw !== '';
+
+    if (hasDelta) {
+      if (Math.abs(d) > th) el.classList.add('bad');
+    } else if (!hasTemp) {
+      el.classList.add('nodata');   // show grey when both are missing
+    }
+
+    el.addEventListener('mouseenter', () => {
+      const sec  = el.closest('.t-sec');
+      const stat = sec.querySelector('.stat');
+      const pos  = el.dataset.pos || '?';
+      if (!stat) return;
+      stat.dataset.prev = stat.textContent;
+      if (hasTemp) {
+        const t = parseFloat(tRaw);
+        stat.textContent = `${pos}: ${Number.isFinite(t) ? t.toFixed(2) : '—'}°C`;
+      } else {
+        stat.textContent = `${pos}: — °C`;
+      }
+    });
+
+    el.addEventListener('mouseleave', () => {
+      const sec  = el.closest('.t-sec');
+      const stat = sec.querySelector('.stat');
+      const def  = stat?.dataset.default || stat?.dataset.prev;
+      if (stat && def !== undefined) stat.textContent = def;
+    });
+  });
+})();
+</script>
 {% endblock %}

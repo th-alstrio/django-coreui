@@ -188,3 +188,18 @@ class ModuleCommand(models.Model):
 
     def __str__(self):
         return f"{self.get_group_display()} {self.target} -> {self.action} [{self.status}]"
+    
+class Event(models.Model):
+    class Level(models.TextChoices):
+        WARNING = "WARNING", "Warning"
+        ERROR   = "ERROR",   "Error"
+
+    level          = models.CharField(max_length=7, choices=Level.choices, db_index=True)
+    code           = models.CharField(max_length=32, blank=True, db_index=True)   # e.g. HC_OVERTEMP
+    message        = models.CharField(max_length=200)                              # short text
+    detail         = models.TextField(blank=True)                                  # optional
+    controller     = models.CharField(max_length=16, blank=True, db_index=True)   # e.g. "HC E2F3"
+    created_at     = models.DateTimeField(default=timezone.now, db_index=True)
+
+    def __str__(self):
+        return f"[{self.level}] {self.code or '-'} — {self.message[:40]}"

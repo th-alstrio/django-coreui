@@ -110,8 +110,8 @@
     <div class="card-header d-flex align-items-center justify-content-between">
       <span>System variables</span>
       <div class="d-flex gap-2 flex-wrap">
-        <span class="badge bg-danger">Errors: {{ stats.error_count }}</span>
-        <span class="badge bg-warning text-dark">Warnings: {{ stats.warning_count }}</span>
+        <span class="badge bg-danger">Errors: {{ event_counts.error_current }}</span>
+        <span class="badge bg-warning text-dark">Warnings: {{ event_counts.warning_current }}</span>
       </div>
     </div>
 

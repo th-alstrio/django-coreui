@@ -163,3 +163,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 LOGIN_REDIRECT_URL = 'index'
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+TEMPLATES[0]["OPTIONS"]["context_processors"] += [
+    "home.context_processors.event_counts",
+]
