@@ -1,0 +1,1 @@
+"""Temperature ingest service placeholder."""
