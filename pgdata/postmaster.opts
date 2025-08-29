@@ -1,1 +1,1 @@
-C:/Users/Torben/anaconda3/envs/lirac/Library/bin/postgres.exe "-D" "pgdata"
+C:/Users/Torben/anaconda3/envs/lirac/Library/bin/postgres.exe "-D" "C:/Users/Torben/Documents/LIRAC/system_controller/django-coreui/pgdata"

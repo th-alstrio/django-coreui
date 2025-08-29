@@ -567,3 +567,21 @@
 2025-08-28 00:14:53.948 CEST [76852] LOG:  checkpoint starting: shutdown immediate
 2025-08-28 00:14:53.960 CEST [76852] LOG:  checkpoint complete: wrote 0 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.003 s, sync=0.001 s, total=0.014 s; sync files=0, longest=0.000 s, average=0.000 s; distance=0 kB, estimate=0 kB; lsn=0/1CAB200, redo lsn=0/1CAB200
 2025-08-28 00:14:53.976 CEST [21968] LOG:  database system is shut down
+2025-08-28 00:14:59.752 CEST [82868] LOG:  starting PostgreSQL 17.6 on x86_64-windows, compiled by msvc-19.44.35213, 64-bit
+2025-08-28 00:14:59.757 CEST [82868] LOG:  listening on IPv6 address "::1", port 5432
+2025-08-28 00:14:59.758 CEST [82868] LOG:  listening on IPv4 address "127.0.0.1", port 5432
+2025-08-28 00:14:59.829 CEST [81828] LOG:  database system was shut down at 2025-08-28 00:14:53 CEST
+2025-08-28 00:14:59.872 CEST [82868] LOG:  database system is ready to accept connections
+2025-08-28 08:59:41.204 CEST [52408] LOG:  checkpoint starting: time
+2025-08-28 08:59:44.841 CEST [52408] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.420 s, sync=0.067 s, total=3.638 s; sync files=2, longest=0.040 s, average=0.034 s; distance=0 kB, estimate=0 kB; lsn=0/1CAB308, redo lsn=0/1CAB2B0
+2025-08-28 09:24:41.877 CEST [52408] LOG:  checkpoint starting: time
+2025-08-28 09:24:42.450 CEST [52408] LOG:  checkpoint complete: wrote 6 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.552 s, sync=0.007 s, total=0.583 s; sync files=6, longest=0.002 s, average=0.002 s; distance=15 kB, estimate=15 kB; lsn=0/1CAEFD8, redo lsn=0/1CAEF80
+2025-08-28 11:03:42.668 CEST [82868] LOG:  server process (PID 89024) was terminated by exception 0xC000013A
+2025-08-28 11:03:42.668 CEST [82868] DETAIL:  Failed process was running: SELECT "django_migrations"."id", "django_migrations"."app", "django_migrations"."name", "django_migrations"."applied" FROM "django_migrations"
+2025-08-28 11:03:42.668 CEST [82868] HINT:  See C include file "ntstatus.h" for a description of the hexadecimal value.
+2025-08-28 11:03:42.669 CEST [82868] LOG:  terminating any other active server processes
+2025-08-28 11:03:42.733 CEST [82868] LOG:  all server processes terminated; reinitializing
+2025-08-28 11:03:42.811 CEST [82868] LOG:  received fast shutdown request
+2025-08-28 11:03:42.873 CEST [66284] LOG:  database system was interrupted; last known up at 2025-08-28 09:24:42 CEST
+2025-08-28 11:03:44.463 CEST [66284] LOG:  database system was not properly shut down; automatic recovery in progress
+2025-08-28 11:03:44.481 CEST [66284] LOG:  redo starts at 0/1CAEF80
